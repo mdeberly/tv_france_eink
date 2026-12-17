@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,21 +51,25 @@ val COLOR: Boolean = fr.papertv.eink.BuildConfig.COLOR
  * Couleur : tons chauds de Paper Meteo (papier crème, encre brun-noir, accent terre cuite).
  */
 object Ink {
-    val Black = Color(if (COLOR) 0xFF2E2622 else 0xFF000000)
-    val White = Color(if (COLOR) 0xFFF7E8D5 else 0xFFFFFFFF)
-    val Dark = Color(if (COLOR) 0xFF7B6F67 else 0xFF333333)
-    val Mid = Color(if (COLOR) 0xFFB5A496 else 0xFF666666)
-    val Line = Color(if (COLOR) 0xFFE2C9AF else 0xFF000000)
-    val Accent = Color(if (COLOR) 0xFFB84E24 else 0xFF000000)
-    val Card = Color(if (COLOR) 0xFFFCF4EA else 0xFFFFFFFF)
-    val Highlight = Color(if (COLOR) 0xFFEFCBAA else 0xFF000000)
-    val OnHighlight = Color(if (COLOR) 0xFF2E2622 else 0xFFFFFFFF)
+    /** Mode sombre (version couleur uniquement), piloté par le réglage « Thème ». */
+    var dark by mutableStateOf(false)
+    private val night get() = COLOR && dark
+
+    val Black get() = Color(if (night) 0xFFECE5DE else if (COLOR) 0xFF2E2622 else 0xFF000000)
+    val White get() = Color(if (night) 0xFF1C1B21 else if (COLOR) 0xFFF7E8D5 else 0xFFFFFFFF)
+    val Dark get() = Color(if (night) 0xFFB3AAA3 else if (COLOR) 0xFF7B6F67 else 0xFF333333)
+    val Mid get() = Color(if (night) 0xFF6F6870 else if (COLOR) 0xFFB5A496 else 0xFF666666)
+    val Line get() = Color(if (night) 0xFF37353D else if (COLOR) 0xFFE2C9AF else 0xFF000000)
+    val Accent get() = Color(if (night) 0xFFE0794A else if (COLOR) 0xFFB84E24 else 0xFF000000)
+    val Card get() = Color(if (night) 0xFF26252C else if (COLOR) 0xFFFCF4EA else 0xFFFFFFFF)
+    val Highlight get() = Color(if (night) 0xFF4D3426 else if (COLOR) 0xFFEFCBAA else 0xFF000000)
+    val OnHighlight get() = Color(if (night) 0xFFF3E4D6 else if (COLOR) 0xFF2E2622 else 0xFFFFFFFF)
 }
 
 @Composable
 fun EinkTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(
+        colorScheme = (if (Ink.dark && COLOR) darkColorScheme() else lightColorScheme()).copy(
             primary = Ink.Accent, onPrimary = Color.White,
             background = Ink.White, onBackground = Ink.Black,
             surface = Ink.White, onSurface = Ink.Black,

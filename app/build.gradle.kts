@@ -13,8 +13,8 @@ android {
         applicationId = "fr.papertv.eink"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1"
+        versionCode = 7
+        versionName = "1.2"
         // Clé TMDB intégrée à la compilation (secret GitHub TMDB_TOKEN), facultative :
         // sinon elle se saisit dans l'application.
         buildConfigField("String", "TMDB_TOKEN", "\"" + (System.getenv("TMDB_TOKEN") ?: "") + "\"")

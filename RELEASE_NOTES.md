@@ -12,6 +12,8 @@ Les deux applications peuvent être installées côte à côte.
 - Fonctionne hors connexion avec les dernières données téléchargées
 - Menu ⋮ : actualiser, à propos, lien vers la dernière version
 
+Nouveautés 1.2 : **mode sombre** dans la version couleur (menu ⋮ › Thème : Clair, Sombre ou Système), fond anthracite #1C1B21.
+
 Nouveautés 1.1 : rubrique **Netflix** (bouton en bas de l'accueil) — films et séries disponibles sur Netflix en France, populaires ou mieux notés, avec affiche, résumé et moyenne des notes des spectateurs (nombre de votants). Données TMDB.
 
 Nouveautés 1.0.4 : au retour d'une fiche (bouton retour d'Android ou « ‹ Retour »), la liste reste à l'endroit où on l'avait laissée.

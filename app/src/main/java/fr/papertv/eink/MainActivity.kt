@@ -22,7 +22,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
 import fr.papertv.eink.data.ImageLoader
+import fr.papertv.eink.data.Settings
+import fr.papertv.eink.data.ThemeMode
 import fr.papertv.eink.data.StreamKind
 import fr.papertv.eink.data.StreamSort
 import fr.papertv.eink.data.StreamTitle
@@ -53,7 +59,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ImageLoader.init(cacheDir)
+        val settings = Settings(this)
         setContent {
+            var theme by remember { mutableStateOf(settings.theme) }
+            val systemDark = isSystemInDarkTheme()
+            val dark = BuildConfig.COLOR && (theme == ThemeMode.DARK || (theme == ThemeMode.SYSTEM && systemDark))
+            if (Ink.dark != dark) Ink.dark = dark
+            val bars = Ink.White.toArgb()
+            SideEffect {
+                @Suppress("DEPRECATION")
+                window.statusBarColor = bars
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = bars
+                window.setBackgroundDrawable(ColorDrawable(bars))
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !Ink.dark
+                    isAppearanceLightNavigationBars = !Ink.dark
+                }
+            }
             EinkTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 val netflix by netflixViewModel.state.collectAsStateWithLifecycle()
@@ -74,6 +97,8 @@ class MainActivity : ComponentActivity() {
                         registerPageKeys = { onPageKey = it },
                         netflix = netflix,
                         netflixActions = actions,
+                        theme = theme,
+                        onTheme = { theme = it; settings.theme = it },
                     )
                 }
             }
@@ -122,6 +147,8 @@ fun App(
     initialPage: Int = 0,
     netflix: NetflixState = NetflixState(),
     netflixActions: NetflixActions = NetflixActions(),
+    theme: ThemeMode = ThemeMode.SYSTEM,
+    onTheme: (ThemeMode) -> Unit = {},
 ) {
     var page by rememberSaveable { mutableIntStateOf(initialPage) }
     var pageCount by remember { mutableIntStateOf(1) }
@@ -180,7 +207,7 @@ fun App(
         menu -> {
             BackHandler { menu = false }
             SideEffect { registerPageKeys(null) }
-            AboutScreen(state, onRefresh = onRefresh, onClose = { menu = false })
+            AboutScreen(state, onRefresh = onRefresh, onClose = { menu = false }, theme = theme, onTheme = onTheme)
         }
         datePicker -> {
             BackHandler { datePicker = false }

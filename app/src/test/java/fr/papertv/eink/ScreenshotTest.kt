@@ -191,4 +191,31 @@ class ScreenshotTest {
         compose.setContent { EinkTheme { DatePickerScreen(state, {}, {}) } }
         compose.onRoot().captureRoboImage("$out/6_choix_date.png")
     }
+
+    /** Mode sombre (version couleur seulement). */
+    private fun dark(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+        org.junit.Assume.assumeTrue(COLOR)
+        fr.papertv.eink.ui.Ink.dark = true
+        try {
+            compose.setContent { EinkTheme(content) }
+            compose.onRoot().captureRoboImage("$out/sombre_$name.png")
+        } finally {
+            fr.papertv.eink.ui.Ink.dark = false
+        }
+    }
+
+    @Test fun darkList() = dark("1_accueil") { ListScreen(state, 0, {}, {}, {}, {}, {}, {}) }
+
+    @Test fun darkDetail() = dark("4_detail") { DetailScreen(state.entries.first { it.channel.id == "France2.fr" }, onBack = {}) }
+
+    @Test fun darkAbout() = dark("7_a_propos") {
+        AboutScreen(state, {}, {}, theme = fr.papertv.eink.data.ThemeMode.DARK)
+    }
+
+    @Test fun darkDatePicker() = dark("6_choix_date") { DatePickerScreen(state, {}, {}) }
+
+    @Test fun darkNetflix() {
+        val n = netflix(StreamKind.MOVIES, StreamSort.POPULAR)
+        dark("8_netflix_films") { NetflixScreen(n, 0, {}, {}, LazyListState(), { _, _ -> }, {}, {}, {}, {}) }
+    }
 }

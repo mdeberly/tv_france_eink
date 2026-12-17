@@ -29,6 +29,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.papertv.eink.BuildConfig
+import fr.papertv.eink.data.ThemeMode
 
 /** Page de la dernière version publiée, pour vérifier qu'on est à jour. */
 const val RELEASES_URL = "https://github.com/mdeberly/tv_france_eink/releases/latest"
@@ -37,7 +38,13 @@ const val AUTHOR_URL = "https://www.deberly.fr"
 /** Menu : mise à jour du programme et « À propos ». */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AboutScreen(state: UiState, onRefresh: () -> Unit, onClose: () -> Unit) {
+fun AboutScreen(
+    state: UiState,
+    onRefresh: () -> Unit,
+    onClose: () -> Unit,
+    theme: ThemeMode = ThemeMode.SYSTEM,
+    onTheme: (ThemeMode) -> Unit = {},
+) {
     Column(Modifier.fillMaxSize().background(Ink.White)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
@@ -72,6 +79,17 @@ fun AboutScreen(state: UiState, onRefresh: () -> Unit, onClose: () -> Unit) {
                     onClick = onRefresh,
                 )
 
+                if (COLOR) {
+                    Spacer(Modifier.height(24.dp))
+                    Section("Thème")
+                    Row(Modifier.fillMaxWidth()) {
+                        ThemeMode.entries.forEachIndexed { i, mode ->
+                            if (i > 0) Spacer(Modifier.width(8.dp))
+                            EinkButton(mode.label, Modifier.weight(1f), filled = mode == theme) { onTheme(mode) }
+                        }
+                    }
+                }
+
                 Spacer(Modifier.height(24.dp))
                 Section("À propos")
                 Text(
@@ -100,8 +118,8 @@ fun AboutScreen(state: UiState, onRefresh: () -> Unit, onClose: () -> Unit) {
     }
 }
 
-private val body = TextStyle(fontSize = 16.sp, lineHeight = 23.sp, color = Ink.Black)
-private val small = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = Ink.Dark)
+private val body get() = TextStyle(fontSize = 16.sp, lineHeight = 23.sp, color = Ink.Black)
+private val small get() = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = Ink.Dark)
 
 @Composable
 private fun Section(title: String) {
